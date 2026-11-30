@@ -1419,7 +1419,7 @@ CE wrote the first draft of the paper. DH and CE designed the simulation and per
 
 ### Authors’ social media handles
 
-BlueSky: @dhammarstrom.bsky.social
+BlueSky: dhammarstrom.bsky.social
 
 ### Competing interests
 
