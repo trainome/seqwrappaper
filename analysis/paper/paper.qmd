@@ -58,11 +58,9 @@ editor_options:
   chunk_output_type: console
 ---
 
+Keywords: seqwrap, R package, high-dimensional data, mixed-effects models, empirical Bayes, RNA-seq, DNA methylation, repeated measures, restricted maximum likelihood, type I error
 
-Keywords: seqwrap, R package, high-dimensional data, mixed-effects models, empirical Bayes, RNA-seq, DNA methylation, repeated 
-  measures, restricted maximum likelihood, type I error
-
-*Corresponding author name and email address: Daniel Hammarström - daniel.hammarstrom\@inn.no
+\*Corresponding author name and email address: Daniel Hammarström - daniel.hammarstrom\@inn.no
 
 ```{=typst}
 #set par.line(numbering: "1")
@@ -120,7 +118,7 @@ Here, we present seqwrap, an R package that provides a flexible, high-level wrap
 
 seqwrap is built entirely in R and designed to iteratively apply a user-defined regression model to each row (representing targets) of a data matrix populated with data such as those derived from quantification of genes, proteins, or other omics-type quantities (@fig-overview). Each column in the data matrix represents a sample, and the sample metadata is combined with the target-wise data to enable modelling with established R-based packages such as lme4, nlme, and glmmTMB. This approach enables the user to obtain target-specific estimates from a specified statistical model for downstream analyses, such as differential expression or gene set enrichment analyses. Compared to similar packages like glmmSeq and lmerSeq [@glmmSeq; @vestal_lmerseq_2022], seqwrap is designed to enable the user to select a suitable model function (e.g., `lmer()` or `glmmTMB()`) and specify options to allow for analysis using different distributional assumptions and any combination of fixed and random effects available in the modelling framework of choice. Currently, seqwrap has been tested for compatibility with several R-based regression modeling packages, extending item-by-item high-dimensional data analysis to accommodate hierarchical data structures and multiple response distributions (@tbl-packcomp). As such, seqwrap supports the use of complex features supported by these modeling algorithms using the syntax of the chosen package. Notably, using `glmmTMB()` as the modeling function will allow for flexible specifications of random effects and response distributions. Additionally, priors can be used to estimate a (regularized) maximum a posteriori estimate (see Case Study). seqwrap also enables the definition of custom functions for post-fitting diagnostics and analysis.
 
-| Package | Response distributions | Additional features | Hierarchical structures supported^1^|
+| Package | Response distributions | Additional features | Hierarchical structures supported^1^ |
 |------------------|------------------|------------------|------------------|
 | glmmTMB (`glmmTMB()`) | Negative binomial, Gaussian, Beta, Poisson, Gamma, *t*-distribution, log-normal, Tweedie, Mixtures (e.g., zero-inflation) | Mixed-effects models, Model dispersion parameters, Use priors (maximum *a posteriori* estimates) | Nested and crossed random effects; explicit correlation structures (e.g., `ar1(time\|id)`, `ou(time\|id)`, `toep()`, unstructured) |
 | stats (`lm()`, `glm()`) | Binomial, Gaussian, Gamma, Poisson, Over-dispersed distributions |  | None (fixed effects only) |
@@ -168,8 +166,6 @@ n_samples <- sum(total_samples_pillon$n)
 missing <- sum(pillon_n) * 3 - n_samples
 
 ```
-
-
 
 #### Analysis of RNA-seq data
 
@@ -1407,7 +1403,7 @@ No funding was received for this work.
 
 ### Data Availability
 
-All data generated or analysed during this study are included in this published article, its supplementary information files and publicly available repositories. Publicly available data sets are available as: Pillon et al ., [@GSE202295], GSE202295; Seaborne et al., [@GSE114763], GSE114763; Dungan et al. [@dungan2022;@GSE195707], GSE195707). The generated simulated data sets are available at DataverseNO: Chidimma Echebiri, Stian Ellefsen, Rafi Ahmad, and Daniel Hammarström. 2026. “Simulated Data Sets for: Seqwrap: An R Package for Flexible Iterative Fitting of High-Dimensional Data.” DataverseNO: https://doi.org/doi:10.18710/I7U71O. The code used to analyze data and generate simulated data sets is available on Zenodo: https://doi.org/10.5281/zenodo.24599987. The code is also available on GitHub: https://github.com/trainome/seqwrappaper.
+All data generated or analysed during this study are included in this published article, its supplementary information files and publicly available repositories. Publicly available data sets are available as: Pillon et al ., [@GSE202295], GSE202295; Seaborne et al., [@GSE114763], GSE114763; Dungan et al. [@dungan2022; @GSE195707], GSE195707). The generated simulated data sets are available at DataverseNO: Chidimma Echebiri, Stian Ellefsen, Rafi Ahmad, and Daniel Hammarström. 2026. “Simulated Data Sets for: Seqwrap: An R Package for Flexible Iterative Fitting of High-Dimensional Data.” DataverseNO: https://doi.org/doi:10.18710/I7U71O. The code used to analyze data and generate simulated data sets is available on Zenodo: https://doi.org/10.5281/zenodo.24599987. The code is also available on GitHub: https://github.com/trainome/seqwrappaper.
 
 ### Additional files
 
@@ -1420,6 +1416,8 @@ CE wrote the first draft of the paper. DH and CE designed the simulation and per
 ### Authors’ social media handles
 
 BlueSky: dhammarstrom.bsky.social
+
+X: <https://x.com/MmaEchebiri>
 
 ### Competing interests
 
