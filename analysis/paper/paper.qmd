@@ -1403,7 +1403,7 @@ No funding was received for this work.
 
 ### Data Availability
 
-All data generated or analysed during this study are included in this published article, its supplementary information files and publicly available repositories. Publicly available data sets are available as: Pillon et al ., [@GSE202295], GSE202295; Seaborne et al., [@GSE114763], GSE114763; Dungan et al. [@dungan2022; @GSE195707], GSE195707). The generated simulated data sets are available at DataverseNO: Chidimma Echebiri, Stian Ellefsen, Rafi Ahmad, and Daniel Hammarström. 2026. “Simulated Data Sets for: Seqwrap: An R Package for Flexible Iterative Fitting of High-Dimensional Data.” DataverseNO: https://doi.org/doi:10.18710/I7U71O. The code used to analyze data and generate simulated data sets is available on Zenodo: https://doi.org/10.5281/zenodo.24599987. The code is also available on GitHub: https://github.com/trainome/seqwrappaper.
+All data generated or analysed during this study are included in this published article, its supplementary information files and publicly available repositories. Publicly available data sets are available as: Pillon et al ., [@GSE202295], GSE202295; Seaborne et al., [@GSE114763], GSE114763; Dungan et al. [@dungan2022; @GSE195707], GSE195707). The generated simulated data sets are available at DataverseNO: Echebiri et al. [@echebiri2026simdata]. The code used to analyze data and generate simulated data sets is available on Zenodo: https://doi.org/10.5281/zenodo.24599987. The code is also available on GitHub: https://github.com/trainome/seqwrappaper.
 
 ### Additional files
 
@@ -1425,6 +1425,6 @@ The authors declare that they have no competing interests.
 
 ### Ethics approval and consent to participate
 
-Not applicable
+This work includes secondary analyses of publicly available, de-identified data obtained from the Gene Expression Omnibus repository [@GSE114763; @GSE202295]. Ethical approvals were reported for the original data collection in each study [@pillon2022; @seaborne2018]. 
 
 ## References
