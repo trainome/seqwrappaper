@@ -37,6 +37,8 @@ format:
 crossref:
       fig-prefix: "Figure S"
       fig-title: "Figure S"
+      tbl-prefix: "Table S"
+      tbl-title: "Table S"
 csl: resources/springer-basic-brackets.csl
 bibliography: resources/bibliography.bib
 editor_options: 
