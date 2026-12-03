@@ -47,11 +47,9 @@ execute:
       cache: true
 ---
 
-
 ## Installing seqwrap
 
-
-The latest version of is available from [CRAN](https://CRAN.R-project.org/package=seqwrap). To install seqwrap: 
+The latest version of is available from [CRAN](https://CRAN.R-project.org/package=seqwrap). To install seqwrap:
 
 ```{r}
 #| eval: false
@@ -71,13 +69,11 @@ pak::pkg_install("trainome/seqwrap")
 
 ```
 
-
 ## Fitting models with seqwrap
 
-The seqwrap package is designed to iterate over multiple targets in a high-dimensional data set to fit a user-defined regression model using a user-selected model fitting function. Each target may represent, e.g., a gene, an exon, a protein, a methylation site, or any other outcome from a high-throughput omics platform. Each target is measured across a set of samples, with a metadata set describing study covariates. In the basic case, data and metadata are combined in each iteration to fit the selected model for a specific target. 
+The seqwrap package is designed to iterate over multiple targets in a high-dimensional data set to fit a user-defined regression model using a user-selected model fitting function. Each target may represent, e.g., a gene, an exon, a protein, a methylation site, or any other outcome from a high-throughput omics platform. Each target is measured across a set of samples, with a metadata set describing study covariates. In the basic case, data and metadata are combined in each iteration to fit the selected model for a specific target.
 
 Dungan et al. [@dungan2022] evaluated a senolytic treatment (dasatinib and quercetin) in mouse skeletal muscle subjected to mechanical overload through synergist ablation. The study included sham surgery and a vehicle control, allowing analysis of the effect of senolytic treatment and the interaction between mechanical overloading and senolytic treatment. RNA-seq was performed on 20 animals (5 per group). The data has been downloaded from the gene expression omnibus ([GSE195707](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE195707)) and are made available in the seqwrap package under `dungan_counts`. We will load the data and filter low-expression genes.
-
 
 ```{r}
 #| labels: packages-and-data 
@@ -118,7 +114,7 @@ samples <- metadata |>
 
 ```
 
-The count data matrix can be manipulated as a data frame, with the first column indicating the targets (in this case, gene symbols). Importantly, additional column names have names corresponding to the `seq_sample_id` variable in the metadata. As an example, the first rows of the count data frame are shown for the same samples as in the metadata data frame (see @tbl-dungan-counts). seqwrap expects that targets are unique so before going further we should validate this in the data. When doing so we find that five targets have duplicate rows in the data set, for simplicity, we will remove them.   
+The count data matrix can be manipulated as a data frame, with the first column indicating the targets (in this case, gene symbols). Importantly, additional column names have names corresponding to the `seq_sample_id` variable in the metadata. As an example, the first rows of the count data frame are shown for the same samples as in the metadata data frame (see @tbl-dungan-counts). seqwrap expects that targets are unique so before going further we should validate this in the data. When doing so we find that five targets have duplicate rows in the data set, for simplicity, we will remove them.
 
 ```{r}
 #| echo: false
@@ -135,8 +131,6 @@ counts |>
 
 ```
 
-
-
 ```{r}
 
 # Find targets with more than a unique row in the data
@@ -152,7 +146,6 @@ counts <- counts |>
 
 ```
 
-
 ```{r}
 #| echo: false
 
@@ -162,7 +155,6 @@ n_genes <- nrow(counts)
 ```
 
 The data suggests a negative binomial model where the linear predictor can be used to assess the difference between senolytic treatment and control (treat; $\beta_{g,1}$), mechanical overloading compared to sham surgery (mov; $\beta_{g,2}$), and their interaction ($\beta_{g,3}$) for gene *g* (*g* = 1, ..., *m*, here *m* = `r n_genes`) and observation *i* (*i* = 1, ..., *n*, here *n* = 20 rows of the metadata; @eq-m1). We want to control for differences in sequencing depth by including an offset (*s*~i~). We will use the TMM method [@robinson2010] to calculate the effective library size.
-
 
 $$
 \begin{align}
@@ -193,11 +185,9 @@ metadata <- metadata |>
 
 ```
 
+`seqwrap_compose()` is used to combine the data, metadata and the selected modelling function with its arguments into a `swobject`. A negative binomial model can be fitted using e.g., `glmmTMB()` from the glmmTMB package (`glmmTMB::glmmTMB()`) or `MASS::glm.nb()`, here we will use `glmmTMB()` as it can be extended in subsequent modelling steps.
 
-`seqwrap_compose()` is used to combine the data, metadata and the selected modelling function with its arguments into a `swobject`. A negative binomial model can be fitted using e.g., `glmmTMB()` from the glmmTMB package (`glmmTMB::glmmTMB()`) or `MASS::glm.nb()`, here we will use `glmmTMB()` as it can be extended in subsequent modelling steps. 
-
-The specified `glmmTMB()` function (`modelfun` slot) needs a formula and a family function, these are supplied in the arguments slot. The count data are supplied in the `data` slot and the metadata in the `metadata` slot.  Notice that we use the namespace operator (`::`) to specify selected functions to avoid difficulties in parallel processing. The `samplename` indicates the column name in the metadata that gives sample names.   
-
+The specified `glmmTMB()` function (`modelfun` slot) needs a formula and a family function, these are supplied in the arguments slot. The count data are supplied in the `data` slot and the metadata in the `metadata` slot. Notice that we use the namespace operator (`::`) to specify selected functions to avoid difficulties in parallel processing. The `samplename` indicates the column name in the metadata that gives sample names.
 
 ```{r}
 
@@ -226,21 +216,19 @@ m1.1_temp <- seqwrap(
 
 ```
 
-
-`seqwrap()` will warn us that we are saving model objects. As we only use 24 targets (i.e., 24 model objects are saved in the environment) in prototyping we can ignore this warning. 
+`seqwrap()` will warn us that we are saving model objects. As we only use 24 targets (i.e., 24 model objects are saved in the environment) in prototyping we can ignore this warning.
 
 Following iterative fitting using `seqwrap()`, we can summarize the models using `seqwrap_summarise()`, which produces a list of two summaries. Below, we are saving the summaries in an object for later access. Running the `seqwrap_summarise()` function also gives us an overview of the model and successfully summarized targets.
 
-In the `summaries` slot, model parameter values are returned (see @tbl-dungan-sum-temp). These are produced using `broom.mixed::tidy()` which is a general function to retrieve model parameters from many regression model packages in R. 
+In the `summaries` slot, model parameter values are returned (see @tbl-dungan-sum-temp). These are produced using `broom.mixed::tidy()` which is a general function to retrieve model parameters from many regression model packages in R.
 
-In the `evaluations` slot, each model is evaluated using tests from the [DHARMa package](https://cran.r-project.org/web/packages/DHARMa/vignettes/DHARMa.html) (see @tbl-dungan-eval-temp). 
+In the `evaluations` slot, each model is evaluated using tests from the [DHARMa package](https://cran.r-project.org/web/packages/DHARMa/vignettes/DHARMa.html) (see @tbl-dungan-eval-temp).
 
 ```{r}
 
 m1.1_temp_sum <- seqwrap_summarise(m1.1_temp, verbose = FALSE)
 
 ```
-
 
 ```{r}
 #| echo: false
@@ -258,8 +246,6 @@ m1.1_temp_sum$summaries |>
 
 ```
 
-
-
 ```{r}
 #| echo: false
 #| message: false
@@ -275,11 +261,9 @@ m1.1_temp_sum$evaluations |>
 
 ```
 
-
 ### Specifying summary and evaluation functions
 
 We can specify custom functions for evaluating or summarizing the model object. seqwrap allows for two slots (summaries and evaluations). Each function should take the model object as an argument, and for compatibility with `seqwrap_summarise()`, return a data frame. For our next step, we would like to retrieve the dispersion parameter from each model. We will place this parameter in the evaluation function. We can extract the dispersion parameter on the log scale from the glmmTMB model object. We will construct a function around the extraction and include the observed counts from the data:
-
 
 ```{r}
 
@@ -302,13 +286,13 @@ Using our preliminary models, we can validate the function for one model.
 dispersion_fun(m1.1_temp@models[[1]])
 ```
 
-The output is, as expected, a data frame with three columns. The dispersion parameter is expected to be on the log scale. To validate this we can directly access the estimated dispersion parameter from the model object using `sigma()`, which return the dispersion parameter on the natural scale. 
+The output is, as expected, a data frame with three columns. The dispersion parameter is expected to be on the log scale. To validate this we can directly access the estimated dispersion parameter from the model object using `sigma()`, which return the dispersion parameter on the natural scale.
 
 ```{r}
 log(sigma(m1.1_temp@models[[1]]))
 ```
 
-For this particular task, seqwrap includes the function `dispersion_evaluation()` which can be used to extract dispersion parameters from a glmmTMB model object containing a negative binomial model. 
+For this particular task, seqwrap includes the function `dispersion_evaluation()` which can be used to extract dispersion parameters from a glmmTMB model object containing a negative binomial model.
 
 ```{r}
 seqwrap::dispersion_evaluation(m1.1_temp@models[[1]])
@@ -324,7 +308,6 @@ When we are happy with preliminary performance on a subset of targets, we can in
 
 We should expect some errors from modelling many thousands of targets. As seen in the note from `seqwrap()`, some models are associated with warnings from the modelling algorithm and/or errors from the evaluation function.
 
-
 ```{r}
 
 
@@ -338,7 +321,6 @@ m1.2_results <- seqwrap(
 
 
 ```
-
 
 Errors can be inspected by accessing the errors slot. From the inspection below, warnings are at least to some extent related to model convergence.
 
@@ -354,21 +336,17 @@ warnings[1]
 
 ```
 
-
-### Using target data for prior information in glmmTMB 
+### Using target data for prior information in glmmTMB
 
 A major benefit of canonical R packages for RNA-seq data modelling is the sharing of information between targets through shrinkage and empirical Bayes strategies. We suggest (see the main text) using priors in glmmTMB as convenient way of flexibly regularize models using an empirical Bayes strategy. In glmmTMB, the `priors` argument can be used to set priors on parameters. We will use the estimated parameters from the first model to set up the priors.
 
 First, we need to extract the parameters. From the evaluation function we get the average log count and the dispersion parameter estimate. From the summaries, we will get the other parameters (summarized in @fig-dungan-estimates).
-
 
 ```{r}
 
 m1.2_sum <- seqwrap_summarise(m1.2_results, verbose = FALSE)
 
 ```
-
-
 
 ```{r}
 #| fig-cap: "Estimates from modelling the Dungan data. The dispersion trend is visualized using the default `ggplot`2::geom_smooth`."
@@ -409,10 +387,9 @@ plot_grid(
 
 ```
 
-
 Except for the dispersion values, we can easily summarize parameter values by their mean and standard deviation. A more elaborate summary of the dispersion values could include an estimate of the mean (log) dispersion, conditional on the average log counts. As the dispersion prior will be slightly different for each target (based on the observed counts), we will combine priors into target-specific data frames and store them as a list. `seqwrap()` will make target-specific list elements available in each iteration, making it possible to build the prior data frame for `glmmTMB()`.
 
-To make this process more user friendly seqwrap (version > 0.8.1) includes a helper function for putting a list of priors together.
+To make this process more user friendly seqwrap (version \> 0.8.1) includes a helper function for putting a list of priors together.
 
 ```{r}
 
@@ -422,7 +399,7 @@ Prior_list <- seqwrap_priors(m1.2_results, data = counts)
 
 ```
 
-We can inspect the resulting prior by printing the list object 
+We can inspect the resulting prior by printing the list object
 
 ```{r}
 Prior_list
@@ -436,7 +413,7 @@ We can also visually inspect the prior using the plot function.
 plot(Prior_list)
 ```
 
-Again, we will combine data, metadata, and arguments using `seqwrap_compose()`. We are now also adding the priors to the arguments. The variables used in the priors data frame are made available from the target-specific list referenced in `targetdata = Prior_list`. Using `arguments = alist(... ` avoids evaluation of the list so that the data frame is not evaluated before being used in each iteration. Priors have been built corresponding what is expected by `glmmTMB()` (see [Priors in glmmTMB](https://glmmtmb.github.io/glmmTMB/articles/priors.html)).
+Again, we will combine data, metadata, and arguments using `seqwrap_compose()`. We are now also adding the priors to the arguments. The variables used in the priors data frame are made available from the target-specific list referenced in `targetdata = Prior_list`. Using `arguments = alist(...` avoids evaluation of the list so that the data frame is not evaluated before being used in each iteration. Priors have been built corresponding what is expected by `glmmTMB()` (see [Priors in glmmTMB](https://glmmtmb.github.io/glmmTMB/articles/priors.html)).
 
 ```{r}
 
@@ -533,7 +510,6 @@ m1.3_sum$summaries |>
 
 The above example shows how to build models with seqwrap. Importantly, we make no claims about the validity of the final model but urge the user to assess assumptions in their data and models as part of a principled workflow.
 
-
 ## Comparing lmerSeq and seqwrap
 
 lmerSeq is a package for fitting RNA-seq data using mixed-effects models assuming Gaussian errors on transformed count data. Here, we perform a basic comparison between lmerSeq [@vestal_lmerseq_2022] and seqwrap, using a subset from the gene expression data set presented in the main text from Pillon et al. [@pillon2022].
@@ -603,7 +579,6 @@ vst_expr <- vst_expr[1:15,]
 
 ```
 
-
 ### Fitting models in lmerSeq
 
 lmerSeq has a `lmerseq.fit()` function for building and fitting the model.
@@ -642,10 +617,9 @@ lmerseq_summary <- coefs |>
 
 ```
 
-
 ### Fitting models in transformed data in seqwrap
 
-Below we are building the same model with seqwrap. We are using `lmerTest::lmer()` to get p-values from each model. lmerSeq filters targets from the output due to singular fit, here we add a small function that evaluates singular fits in the lme4-based model. We will use only models with non-singular fits in the comparison.   
+Below we are building the same model with seqwrap. We are using `lmerTest::lmer()` to get p-values from each model. lmerSeq filters targets from the output due to singular fit, here we add a small function that evaluates singular fits in the lme4-based model. We will use only models with non-singular fits in the comparison.
 
 ```{r}
 #| label: seqwrap
@@ -758,12 +732,11 @@ plot_grid(p1, p2, ncol = 1)
 
 ```
 
-
 ## Fitting the negative binomial and Poisson OLRE models using seqwrap
 
 In the analyses presented in the main text, we used a negative binomial model as the point of departure for the analyses. The model was fitted in `seqwrap()` using `glmmTMB()` with the `nbinom2()` family function. Below we show the code for fitting the model described in Eq. 1 (Negative binomial (non-informed)).
 
-We used the TMM-method [@robinson2010] for calculating the effective library size before adding it to the metadata as log-transformed library sizes relative to the median-sized library. We are using the DHARMa package [@DHARMa] in a custom evaluation function (`sigma_summary2`), which also include additional metrics. 
+We used the TMM-method [@robinson2010] for calculating the effective library size before adding it to the metadata as log-transformed library sizes relative to the median-sized library. We are using the DHARMa package [@DHARMa] in a custom evaluation function (`sigma_summary2`), which also include additional metrics.
 
 ```{r}
 #| eval: false
@@ -899,8 +872,7 @@ m2_results <- seqwrap(
 
 ```
 
-
-We regularized models by adding priors based on non-informed models. The general strategy was outlined above for the Dungan data example. Here follows the code for the negative binomial model. 
+We regularized models by adding priors based on non-informed models. The general strategy was outlined above for the Dungan data example. Here follows the code for the negative binomial model.
 
 ```{r}
 #| eval: false
@@ -936,11 +908,9 @@ Priors_list <- seqwrap_priors(m1_results, data = countdat)
 
 ```
 
-
 ## Analyzing DNA methylation data
 
-The following outlines a partial reanalysis of data on CpG methylation status in human skeletal muscle in response to resistance exercise training, followed by detraining and subsequent retraining [@seaborne2018;@seaborne2018b]. Most of the relevant code is explicitly shown here. In contrast, the version of this case study included in the manuscript has been stripped of some details.
-
+The following outlines a partial reanalysis of data on CpG methylation status in human skeletal muscle in response to resistance exercise training, followed by detraining and subsequent retraining [@seaborne2018; @seaborne2018b]. Most of the relevant code is explicitly shown here. In contrast, the version of this case study included in the manuscript has been stripped of some details.
 
 ### Packages, raw data and preprocessing
 
@@ -962,14 +932,13 @@ library(maxprobes)     # For filtering cross-reactive probes
 library(seqwrap)
 ```
 
-
 ```{r}
 #| echo: false
 # Load color scale 
 source(here::here("analysis/figures/figure-opts.R"))
 ```
 
-Raw data are downloaded from the [Gene Expression Omnibus](https://www.ncbi.nlm.nih.gov/geo/) using the accession number [GSE114763](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114763) as IDAT files. See the file `analysis/methylation-case-study-dataprep.R` (available in the [project repository](https://github.com/trainome/seqwrappaper)) for details on downloading and preparation of the data.  
+Raw data are downloaded from the [Gene Expression Omnibus](https://www.ncbi.nlm.nih.gov/geo/) using the accession number [GSE114763](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE114763) as IDAT files. See the file `analysis/methylation-case-study-dataprep.R` (available in the [project repository](https://github.com/trainome/seqwrappaper)) for details on downloading and preparation of the data.
 
 ```{r}
 #| label: paths
@@ -1128,7 +1097,7 @@ pheno_raw |>
       
 ```
 
-Checking available IDAT files gives us an overview over the available data over the time-points of the study (@tbl-metadata-count). 
+Checking available IDAT files gives us an overview over the available data over the time-points of the study (@tbl-metadata-count).
 
 ```{r}
 #| label: tbl-metadata-count
@@ -1184,10 +1153,9 @@ metadata |>
 
 ```
 
-We will use the minfi package [@aryee2014] to read the raw data and perform quality control, filtering and normalization. As a first step, array-level filtering is done using detection p-values where methylated and unmethylated positions are compared to negative control positions. This comparison produces a p-value used to identify problematic genomic positions. As shown below (@fig-array-qc), array-level aggregates show mean values < 0.01. 
+We will use the minfi package [@aryee2014] to read the raw data and perform quality control, filtering and normalization. As a first step, array-level filtering is done using detection p-values where methylated and unmethylated positions are compared to negative control positions. This comparison produces a p-value used to identify problematic genomic positions. As shown below (@fig-array-qc), array-level aggregates show mean values \< 0.01.
 
-In the code below, IDAT file names (e.g., `r idat_stems[1]`) are combined with the file tree in `Basename`. `minfi::read.metharray()` iterates over all file names in this vector and imports the data. 
-
+In the code below, IDAT file names (e.g., `r idat_stems[1]`) are combined with the file tree in `Basename`. `minfi::read.metharray()` iterates over all file names in this vector and imports the data.
 
 ```{r}
 #| label: fig-array-qc
@@ -1233,9 +1201,9 @@ det_p    <- det_p[, keep_samples]
 metadata <- metadata |> dplyr::filter(geo_accession %in% keep_samples)
 ```
 
-### Normalization and probe filtering 
+### Normalization and probe filtering
 
-Between-array quantile normalization, as implemented by `minfi::preprocessQuantile()` [@aryee2014], is used. An assumption about the data is the we do not expect genome-wide differences in methylation patterns between time-points. Probes are then removed if they (1) fail detection in any retained sample, (2) overlap common SNPs at the target CpG or single-base extension site, (3) appear on published lists of cross-reactive EPIC probes (using the [`maxprobes`](https://github.com/markgene/maxprobes/) package), or (iv) map to the sex chromosomes (all male cohort). 
+Between-array quantile normalization, as implemented by `minfi::preprocessQuantile()` [@aryee2014], is used. An assumption about the data is the we do not expect genome-wide differences in methylation patterns between time-points. Probes are then removed if they (1) fail detection in any retained sample, (2) overlap common SNPs at the target CpG or single-base extension site, (3) appear on published lists of cross-reactive EPIC probes (using the [`maxprobes`](https://github.com/markgene/maxprobes/) package), or (iv) map to the sex chromosomes (all male cohort).
 
 The same pipeline is run by `analysis/R/methylation-case-study-dataprep.R`, which writes the result to `analysis/data/derived_data/seaborne-gset-quantile.RDS`. We use the resulting "gset" in the permutation study and for the full model run.
 
@@ -1312,24 +1280,21 @@ rm(m_check, beta_check)
 
 ```
 
-
-`r nprobes_init` normalized probes were filtered based on detection which retained `r nprobes_detectionfilter`, after SNP-overlap (n = `r nprobes_snp`), cross-reactivity (n = `r nprobes_cross`) and sex-chromosome mapping filtering, n = `r nprobes_final` remained in the data set. 
+`r nprobes_init` normalized probes were filtered based on detection which retained `r nprobes_detectionfilter`, after SNP-overlap (n = `r nprobes_snp`), cross-reactivity (n = `r nprobes_cross`) and sex-chromosome mapping filtering, n = `r nprobes_final` remained in the data set.
 
 ### Calculation of methylation quantities
 
-An Illumina array detecting methylation values produces arbitrary signals for the unmethylated (U) and methylated (M) portion of the i^th^ genomic position. Converting these two values to a methylation score can be done using the calculation of a &beta; value.
+An Illumina array detecting methylation values produces arbitrary signals for the unmethylated (U) and methylated (M) portion of the i^th^ genomic position. Converting these two values to a methylation score can be done using the calculation of a β value.
 
 $$
 \beta_i = \frac{M_i}{M_i+U_i}
-$$
-A bias constant c, is added to the denominator to avoid large variations in the &beta; score when probe intensities are low [@bibikova2006]. A common choice is $c = 100$ [@bibikova2006], which is also the default in the `minfi` package when `type = "illumina"`. However, the successful choice of c is noted to depend on the pre-processing of the data (see `?minfi::getBeta`). Since we are using the `minfi::preprocessQuantile()` function we get the M values directly ($M = \log_2(\text{Meth}/\text{Unmeth})$) without the involvement of the c constant. The &beta; values are instead derived from the normalized M values using the inverse logit: 
+$$ A bias constant c, is added to the denominator to avoid large variations in the β score when probe intensities are low [@bibikova2006]. A common choice is $c = 100$ [@bibikova2006], which is also the default in the `minfi` package when `type = "illumina"`. However, the successful choice of c is noted to depend on the pre-processing of the data (see `?minfi::getBeta`). Since we are using the `minfi::preprocessQuantile()` function we get the M values directly ($M = \log_2(\text{Meth}/\text{Unmeth})$) without the involvement of the c constant. The β values are instead derived from the normalized M values using the inverse logit:
 
 $$
 \beta_i = \frac{2^{M_i}}{1 + 2^{M_i}}
-$$
-Here &beta; is restricted to the interval $(0, 1)$ and although this is an intuitive metric for understanding the methylation status at a specific genomic site (e.g., as a percentage methylation), it is an inconvenient quantity for a statistical model that expects normally distributed errors [@laird2010; @du2010]. Indeed, when applying a Gaussian model to identify differentially methylated genomic sites, a logit transformation of the &beta;-values (M values) results in more favorable diagnostics [@du2010].
+$$ Here β is restricted to the interval $(0, 1)$ and although this is an intuitive metric for understanding the methylation status at a specific genomic site (e.g., as a percentage methylation), it is an inconvenient quantity for a statistical model that expects normally distributed errors [@laird2010; @du2010]. Indeed, when applying a Gaussian model to identify differentially methylated genomic sites, a logit transformation of the β-values (M values) results in more favorable diagnostics [@du2010].
 
-The observed M-values in the data set span `r sprintf("%.2f", m_range[1])` to `r sprintf("%.2f", m_range[2])`, giving &beta; values between `r sprintf("%.3g", beta_min)` and `r sprintf("%.6f", beta_max)`, i.e. `r sprintf("%.3g", beta_min)` and `r sprintf("%.3g", 1 - beta_max)` away from the two boundaries making it possible to use beta regression to model &beta; values. We can move back and forth between M and &beta; values, to get M from &beta; we use:
+The observed M-values in the data set span `r sprintf("%.2f", m_range[1])` to `r sprintf("%.2f", m_range[2])`, giving β values between `r sprintf("%.3g", beta_min)` and `r sprintf("%.6f", beta_max)`, i.e. `r sprintf("%.3g", beta_min)` and `r sprintf("%.3g", 1 - beta_max)` away from the two boundaries making it possible to use beta regression to model β values. We can move back and forth between M and β values, to get M from β we use:
 
 $$
 M = \log_2 \left( \frac{\beta}{1-\beta} \right)
@@ -1354,21 +1319,21 @@ data.frame(Mval, beta) |>
 
 ```
 
-In conclusions, two potential routes for modeling methylation values exists. We can model M values as having normally distributed errors (Gaussian model), or we could model the &beta; values using beta regression. Next we evaluate these model choices. 
+In conclusions, two potential routes for modeling methylation values exists. We can model M values as having normally distributed errors (Gaussian model), or we could model the β values using beta regression. Next we evaluate these model choices.
 
-### Inferential error rates across models 
+### Inferential error rates across models
 
 We will compare the models using type I error rate and power determined from permutation of within-participant relabeled data. This relabeling establishes a null distribution for statistical tests performed using the within-participant design. The design keeps the within-participant correlation. Our approach is similar to what was described in [@gadbury2008].
 
-We will perform the experiment on permuted data from a subset of genomic sites distributed across different strata of &beta; values. 
+We will perform the experiment on permuted data from a subset of genomic sites distributed across different strata of β values.
 
-A fixed number of sites is sampled from each &beta;-value stratum. Within every permutation, a random subset of those sites receives a known effect (adding a known average effect) while the remainder are left untouched (null-sites). Sites without an effect estimate the type I error rate, sites with an added effect are used to estimate power.
+A fixed number of sites is sampled from each β-value stratum. Within every permutation, a random subset of those sites receives a known effect (adding a known average effect) while the remainder are left untouched (null-sites). Sites without an effect estimate the type I error rate, sites with an added effect are used to estimate power.
 
-We will use the M-value scale to add the effect to permuted data with effect assignment redrawn in every permutation. The &beta;-values are derived from the manipulated M-values. A shift of &delta; M units is exactly the fixed-effect parameter of the Gaussian model and proportionally to &delta;&times;log(2) for the linear-predictor shift of the &beta; model with the logit link. This means that no model is favored by the parameterization. Our approach differs here from @gadbury2008. We fix the effect sizes while @gadbury2008 uses empirical effect sizes from the data. Our simplified approach enables comparisons between model fitting procedures at known effect sizes and signs across strata of &beta; values.
+We will use the M-value scale to add the effect to permuted data with effect assignment redrawn in every permutation. The β-values are derived from the manipulated M-values. A shift of δ M units is exactly the fixed-effect parameter of the Gaussian model and proportionally to δ×log(2) for the linear-predictor shift of the β model with the logit link. This means that no model is favored by the parameterization. Our approach differs here from @gadbury2008. We fix the effect sizes while @gadbury2008 uses empirical effect sizes from the data. Our simplified approach enables comparisons between model fitting procedures at known effect sizes and signs across strata of β values.
 
-In the code chunk below, a single site is used to show the workflow. M values are taken from the `gset` object and &beta; values are derived from them. We are using a randomly selected row of the M value matrix and join the values with the meta data. Within each participant, time is re-sampled to create a permuted time factor. Using the permuted time factor, an average effect (&delta; = 0.3) is added to all observations belonging to the permuted time-point `3_loading`. Data are back-transformed to the &beta; scale and both model types are fitted.
+In the code chunk below, a single site is used to show the workflow. M values are taken from the `gset` object and β values are derived from them. We are using a randomly selected row of the M value matrix and join the values with the meta data. Within each participant, time is re-sampled to create a permuted time factor. Using the permuted time factor, an average effect (δ = 0.3) is added to all observations belonging to the permuted time-point `3_loading`. Data are back-transformed to the β scale and both model types are fitted.
 
-We will use a set of different inferential alternatives to establish the most appropriate model and test for our data set. In small samples, linear mixed model parameter p-values from the Wald test are anti-conservative [@luke2017]. When the restricted maximum likelihood (REML) is used in place of maximum likelihood and small sample size-corrections are used (Kenward-Roger or Satterthwaite approximations of degrees of freedom) the type I error rates are controlled at the nominal level [@luke2017]. However, for the generalized linear mixed model (GLMM) with link functions, such as beta regression, the restricted maximum likelihood is not clearly defined [@maestrini2024]. When comparing different REML implementations, @maestrini2024 found that GLMM fitted with REML leads to a reduction in small sample bias and that the use of REML probably should be more widely adopted. The choice of algorithm can be made based on software availability [@maestrini2024]. REML is implemented also for GLMM in the glmmTMB package with the option `REML=TRUE`. For Gaussian models, the results from `glmmTMB` replicates the results of `lme4::lmer`. However, the documentation also says that performance of REML in non-Gaussian models should be verified by simulations (see `?glmmTMB::glmmTMB`).
+We will use a set of different inferential alternatives to establish the most appropriate model and test for our data set. In small samples, linear mixed model parameter p-values from the Wald test are anti-conservative [@luke2017]. When the restricted maximum likelihood (REML) is used in place of maximum likelihood and small sample size-corrections are used (Kenward-Roger or Satterthwaite approximations of degrees of freedom) the type I error rates are controlled at the nominal level [@luke2017]. However, for the generalized linear mixed model (GLMM) with link functions, such as beta regression, the restricted maximum likelihood is not clearly defined [@maestrini2026]. When comparing different REML implementations, @maestrini2026 found that GLMM fitted with REML leads to a reduction in small sample bias and that the use of REML probably should be more widely adopted. The choice of algorithm can be madeoks based on software availability [@maestrini2026]. REML is implemented also for GLMM in the glmmTMB package with the option `REML=TRUE`. For Gaussian models, the results from `glmmTMB` replicates the results of `lme4::lmer`. However, the documentation also says that performance of REML in non-Gaussian models should be verified by simulations (see `?glmmTMB::glmmTMB`).
 
 In addition to REML for mitigation of small sample bias, the Satterthwaite correction is widely adopted in Gaussian mixed-effects models to approximate the denominator degrees of freedom for t-tests of parameter estimates [@kuznetsova2017]. Similarly to REML estimation for GLMM's, the Satterthwaite approximation is indicated for use "at your own risk" (see `?glmmTMB::dof_satt`).
 
@@ -1455,7 +1420,6 @@ out <- lapply(fits,temp_summary_fun) |>
              estimator = c("ML", "ML", "REML", "REML"))
 ```
 
-
 ```{r}
 #| tbl-cap: "P-values from a set of model specifications for a specific CpG site"
 #| label: tbl-prel-results-meth
@@ -1471,9 +1435,6 @@ out |>
                      model = "Model") 
 ```
 
-
-
-
 ```{r}
 # Illustrating the 
 es_mmod <- coef(summary(fits[[3]]))$cond["time_permute3_loading","Estimate"]
@@ -1483,14 +1444,13 @@ es_betamod <- es_betamod / log(2)
 
 ```
 
-The different model specifications produces different p-values (@tbl-prel-results-meth), although, we will need the full permutation experiment to determine any systematic differences. The transformation of the estimates follow the same logic as the transformation of the raw data. The estimated effects (`r round(es_mmod,2)` and `r round(es_betamod,2)`) for the model on M-values and &beta; values respectively are comparable but will differ due to compression in the &beta; values model.
+The different model specifications produces different p-values (@tbl-prel-results-meth), although, we will need the full permutation experiment to determine any systematic differences. The transformation of the estimates follow the same logic as the transformation of the raw data. The estimated effects (`r round(es_mmod,2)` and `r round(es_betamod,2)`) for the model on M-values and β values respectively are comparable but will differ due to compression in the β values model.
 
 The source code for the full permutation experiment can be found in the script `analysis/R/methylation-error-permutation.R` in the [project repository](https://github.com/trainome/seqwrappaper).
 
-
 ## Simulation results from the RNA-seq analysis
 
-Below follows supplementary results from the simulation study presented in the main text. 
+Below follows supplementary results from the simulation study presented in the main text.
 
 ```{r}
 #| label: load-sim-results
@@ -1530,9 +1490,6 @@ sim_results2 <- extract_simulations(
 
 
 ```
-
-
-
 
 ```{r}
 #| label: fig-genecounts-simulated
@@ -1584,9 +1541,6 @@ bind_rows(sim_results$populationeffects,
 
 ```
 
-
-
-
 ```{r}
 #| echo: false
 #| message: false
@@ -1632,8 +1586,6 @@ est <- est_temp |>
 
 ```
 
-
-
 ```{r}
 #| eval: true
 #| echo: false
@@ -1673,7 +1625,6 @@ convergence_stats <- bind_rows(sim_results$evaluations,
 saveRDS(convergence_stats, here::here("analysis/data/derived_data/convergence_stats.RDS"))
 
 ```
-
 
 ```{r}
 #| eval: true
@@ -1766,10 +1717,6 @@ plot_grid(p1,
 
 ```
 
-
-
-
-
 ```{r}
 #| label: fig-pdist
 #| fig-cap: "Distribution of unadjusted p-values from all null-effects in models of simulated data. Non-uniform distributions indicate mis-specified models, i.e. models that do not capture variation in the data. Models are the negative binomial (NB), regularized negative binomial (NB-R), the Gaussian model of transformed counts (Gaussian), the Poisson observation-level random effect model (POLRE) and the regularized Poisson observation-level random effect model (POLRE-R)."
@@ -1835,11 +1782,6 @@ est |>
 
 
 ```
-
-
-
-
-
 
 ```{r}
 #| label: fig-cor-sim
@@ -1934,8 +1876,6 @@ est |>
 
 ```
 
-
-
 ```{r}
 #| eval: false
 #| echo: false
@@ -1958,9 +1898,7 @@ est |>
 
 ```
 
-
 ## Supplementary tables
-
 
 ```{r}
 #| echo: false
@@ -2027,8 +1965,7 @@ bind_rows(gsea_up, gsea_down) |>
 
 ```
 
-
-## Comparing elapsed time 
+## Comparing elapsed time
 
 Choosing the most appropriate modeling strategy for high-dimensional data can entail a high computational cost. `seqwrap()` records the elapsed time for fitting a set of models. This estimate can assist in selecting modeling strategies. To retrieve the elapsed time:
 
@@ -2072,8 +2009,7 @@ results3@elapsed_time
 
 ```
 
-Below, we are comparing three different algorithms, `lme4::glmer.nb()`, `glmmTMB()` and `glmmTMB()` using a non-default optimizer. Using a subset gives indications on which algorithm is the fastest (@fig-timing). Differnt modeling packages are expected to have different computational costs depending on the model definition and the data [@brooks2017a]. Options within packages can also influence elapsed times, see e.g., the [lme4 performance tips](https://cran.r-project.org/web/packages/lme4/vignettes/lmerperf.html) vignette. 
-
+Below, we are comparing three different algorithms, `lme4::glmer.nb()`, `glmmTMB()` and `glmmTMB()` using a non-default optimizer. Using a subset gives indications on which algorithm is the fastest (@fig-timing). Differnt modeling packages are expected to have different computational costs depending on the model definition and the data [@brooks2017a]. Options within packages can also influence elapsed times, see e.g., the [lme4 performance tips](https://cran.r-project.org/web/packages/lme4/vignettes/lmerperf.html) vignette.
 
 ```{r}
 #| echo: false
@@ -2167,17 +2103,3 @@ time_results |>
 
 
 ```
-
-
-
-
-
-
-
-
-
-
-
-
-
-
