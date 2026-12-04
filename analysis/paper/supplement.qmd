@@ -39,13 +39,20 @@ crossref:
       fig-title: "Figure S"
       tbl-prefix: "Table S"
       tbl-title: "Table S"
-csl: resources/springer-basic-brackets.csl
-bibliography: resources/bibliography.bib
-editor_options: 
+# Citations are numbered as in the main paper, and the paper's full reference
+# list is printed at the end (see resources/paper-refnum.lua). The bibliography,
+# CSL and journal abbreviations are taken from paper.qmd's YAML.
+filters:
+  - resources/paper-refnum.lua
+paper-refnum:
+  paper: paper.qmd
+editor_options:
   chunk_output_type: console
 execute:
       cache: true
 ---
+
+*The reference list at the end of this supplement is the reference list of the main article; reference numbers are the same in both documents.*
 
 ## Installing seqwrap
 
@@ -1335,7 +1342,7 @@ In the code chunk below, a single site is used to show the workflow. M values ar
 
 We will use a set of different inferential alternatives to establish the most appropriate model and test for our data set. In small samples, linear mixed model parameter p-values from the Wald test are anti-conservative [@luke2017]. When the restricted maximum likelihood (REML) is used in place of maximum likelihood and small sample size-corrections are used (Kenward-Roger or Satterthwaite approximations of degrees of freedom) the type I error rates are controlled at the nominal level [@luke2017]. However, for the generalized linear mixed model (GLMM) with link functions, such as beta regression, the restricted maximum likelihood is not clearly defined [@maestrini2026]. When comparing different REML implementations, @maestrini2026 found that GLMM fitted with REML leads to a reduction in small sample bias and that the use of REML probably should be more widely adopted. The choice of algorithm can be madeoks based on software availability [@maestrini2026]. REML is implemented also for GLMM in the glmmTMB package with the option `REML=TRUE`. For Gaussian models, the results from `glmmTMB` replicates the results of `lme4::lmer`. However, the documentation also says that performance of REML in non-Gaussian models should be verified by simulations (see `?glmmTMB::glmmTMB`).
 
-In addition to REML for mitigation of small sample bias, the Satterthwaite correction is widely adopted in Gaussian mixed-effects models to approximate the denominator degrees of freedom for t-tests of parameter estimates [@kuznetsova2017]. Similarly to REML estimation for GLMM's, the Satterthwaite approximation is indicated for use "at your own risk" (see `?glmmTMB::dof_satt`).
+In addition to REML for mitigation of small sample bias, the Satterthwaite correction is widely adopted in Gaussian mixed-effects models to approximate the denominator degrees of freedom for t-tests of parameter estimates [@kuznetsova_lmertest_2017]. Similarly to REML estimation for GLMM's, the Satterthwaite approximation is indicated for use "at your own risk" (see `?glmmTMB::dof_satt`).
 
 ```{r}
 # Illustrating data preparation and model settings for a set of 
